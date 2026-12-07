@@ -5,10 +5,9 @@ def get_env_variable(key)
 	return (ENV[key] == nil || ENV[key] == "") ? nil : ENV[key]
 end
 
-ac_flutter_project_dir = get_env_variable("AC_FLUTTER_PROJECT_DIR") || abort('Missing Flutter project directory.')
-ac_flutter_analyze_extra_args = get_env_variable("AC_FLUTTER_ANALYZE_EXTRA_ARGS") || ""
-
 def run_command(command)
+    raise 'run_command: command must not be nil or empty.' if command.nil? || command.to_s.strip.empty?
+
     puts "@@[command] #{command}"
     status = nil
     stdout_str = nil
@@ -30,6 +29,11 @@ def run_command(command)
     return stdout_str
 end
 
-run_command("cd #{ac_flutter_project_dir} && flutter analyze #{ac_flutter_analyze_extra_args}")
+if __FILE__ == $PROGRAM_NAME
+    ac_flutter_project_dir = get_env_variable("AC_FLUTTER_PROJECT_DIR") || abort('Missing Flutter project directory.')
+    ac_flutter_analyze_extra_args = get_env_variable("AC_FLUTTER_ANALYZE_EXTRA_ARGS") || ""
 
-exit 0
+    run_command("cd #{ac_flutter_project_dir} && flutter analyze #{ac_flutter_analyze_extra_args}")
+
+    exit 0
+end
